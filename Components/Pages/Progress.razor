@@ -1,0 +1,38 @@
+@page "/progress"
+@inject Cyberwise.Services.CyberwiseService State
+<PageTitle>Progress</PageTitle>
+<h1 class="page-heading">Progress</h1>
+
+<div class="progress-top">
+    <section class="progress-panel"><h2>My Progress</h2><div class="big-percentage">@Overall%</div></section>
+    <section class="progress-panel"><h2>Assessment History</h2>
+        <div class="assessment-history"><div><span>Pre-Test</span><strong>@(PreText)</strong></div><div><span>Post-Test</span><strong>@(PostText)</strong></div></div>
+    </section>
+</div>
+
+<section class="module-completion">
+    <h2>Module Completion</h2>
+    <div class="module-progress-grid">
+        @for (var i = 0; i < Names.Length; i++)
+        {
+            var index = i;
+            <div class="module-progress-item"><h3>@Names[index]</h3><div class="progress-track"><div style="width:@(modules[index] ? 100 : 0)%"></div><span>@(modules[index] ? 100 : 0) %</span></div></div>
+        }
+    </div>
+</section>
+
+@code {
+    private bool[] modules = new bool[5];
+    private readonly string[] Names = ["Phishing and Social Engineering", "Malware and Malicious Content", "Account and Credential Security", "Data Privacy", "Online Scams and Fraud"];
+    private int Overall => modules.Count(x => x) * 20;
+    private string PreText = "Pending";
+    private string PostText = "Locked";
+    protected override async Task OnInitializedAsync()
+    {
+        modules = await State.GetModules();
+        var pre = await State.GetLatestAssessment("Pre-Test");
+        var post = await State.GetLatestAssessment("Post-Test");
+        if (pre is not null) PreText = pre.Score + "%";
+        if (post is not null) PostText = post.Score + "%";
+    }
+}

@@ -1,0 +1,27 @@
+@inherits LayoutComponentBase
+<div class="app-shell">
+    <header class="topbar">
+        <NavLink class="brand" href="/">CYBERWISE</NavLink>
+        <NavLink class="profile-button" href="/login" aria-label="User profile"><span class="profile-icon"></span></NavLink>
+    </header>
+
+    <aside class="sidebar">
+        <button class="menu-pill" @onclick="ToggleMenu">MENU</button>
+        <nav class="side-nav">
+            <NavLink href="/" Match="NavLinkMatch.All">Dashboard</NavLink>
+            <NavLink href="/modules">Learning Modules</NavLink>
+            <NavLink href="/assessments">Assessments</NavLink>
+            <NavLink href="/progress">Progress</NavLink>
+            <NavLink href="/about">About</NavLink>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        @Body
+    </main>
+</div>
+
+@code {
+    private bool menuOpen = true;
+    private void ToggleMenu() => menuOpen = !menuOpen;
+}

@@ -1,0 +1,16 @@
+@page "/register"
+@inject Cyberwise.Services.CyberwiseService State
+@inject NavigationManager Nav
+<PageTitle>Registration</PageTitle>
+<div class="auth-wrap">
+    <section class="auth-card"><h1>Create Profile</h1>
+        <label>Name<input @bind="name" /></label>
+        <label>Email<input type="email" @bind="email" /></label>
+        <label>Password<input type="password" @bind="password" /></label>
+        @if (!string.IsNullOrEmpty(error)) { <p class="error">@error</p> }
+        <button class="primary-button" @onclick="Register">Register</button>
+        <a class="auth-link" href="/login">Already have an account?</a>
+    </section>
+</div>
+@code { private string name=""; private string email=""; private string password=""; private string error="";
+private async Task Register() { error = await State.Register(name,email,password) ?? ""; if (error == "") Nav.NavigateTo("/"); } }

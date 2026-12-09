@@ -1,0 +1,29 @@
+@page "/assessments"
+@inject Cyberwise.Services.CyberwiseService State
+<PageTitle>Assessments</PageTitle>
+<h1 class="page-heading">Assessments</h1>
+
+<section class="assessment-card">
+    <h2>Pre-Test</h2><p>Measure your existing knowledge of cybersecurity before starting the learning modules.</p>
+    @if (!preStarted) { <button class="primary-button" @onclick="StartPre">Start Pre-Test</button> }
+    else { <Quiz Questions="PreQuestions" OnFinished="FinishPre" /> }
+    @if (preScore is not null) { <p class="score-result">Pre-Test Score: @preScore%</p> }
+</section>
+
+<section class="assessment-card">
+    <h2>Post-Test</h2><p>Evaluate your cybersecurity knowledge after completing the learning modules.</p>
+    @if (!allComplete) { <button class="primary-button locked-button" disabled>Complete Learning First</button> }
+    else if (!postStarted) { <button class="primary-button" @onclick="StartPost">Start Post-Test</button> }
+    else { <Quiz Questions="PostQuestions" OnFinished="FinishPost" /> }
+    @if (postScore is not null) { <p class="score-result">Post-Test Score: @postScore%</p> }
+</section>
+
+@code {
+ private bool preStarted, postStarted, allComplete; private int? preScore, postScore;
+ protected override async Task OnInitializedAsync() { allComplete = (await State.GetModules()).All(x => x); var pre=await State.GetLatestAssessment("Pre-Test"); var post=await State.GetLatestAssessment("Post-Test"); preScore=pre?.Score; postScore=post?.Score; }
+ private void StartPre()=>preStarted=true; private void StartPost()=>postStarted=true;
+ private async Task FinishPre(int score){preScore=score; preStarted=false; await State.SaveAssessment("Pre-Test",score);} 
+ private async Task FinishPost(int score){postScore=score; postStarted=false; await State.SaveAssessment("Post-Test",score);} 
+ private readonly Quiz.Question[] PreQuestions=[new("Which is the safest action for an unexpected email asking for a password?","Reply immediately","Send your password","Verify independently","Click every link","C"),new("What is multi-factor authentication?","One long password","An extra verification step","A public account","Automatic hacking","B")];
+ private readonly Quiz.Question[] PostQuestions=[new("A login alert comes from an unfamiliar location. What should you do?","Ignore it","Change password and review sessions","Share it","Disable MFA","B"),new("Which file is least likely to be malware?","Unexpected executable","Unknown macro","Verified signed update","Hidden script","C")];
+}

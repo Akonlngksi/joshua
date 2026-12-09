@@ -1,0 +1,15 @@
+@page "/login"
+@inject Cyberwise.Services.CyberwiseService State
+@inject NavigationManager Nav
+<PageTitle>Login</PageTitle>
+<div class="auth-wrap">
+    <section class="auth-card"><h1>User Login</h1>
+        <label>Email<input type="email" @bind="email" /></label>
+        <label>Password<input type="password" @bind="password" /></label>
+        @if (!string.IsNullOrEmpty(error)) { <p class="error">@error</p> }
+        <button class="primary-button" @onclick="Login">Login</button>
+        <a class="auth-link" href="/register">Create an account</a>
+    </section>
+</div>
+@code { private string email=""; private string password=""; private string error="";
+private async Task Login() { error = await State.Login(email,password) ?? ""; if (error == "") Nav.NavigateTo("/"); } }

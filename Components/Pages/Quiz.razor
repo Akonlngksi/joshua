@@ -1,0 +1,17 @@
+@namespace Cyberwise.Components.Pages
+<div class="quiz-box">
+@for (var i = 0; i < Questions.Length; i++)
+{
+    var qIndex=i;
+    <fieldset><legend>@(i+1). @Questions[i].Prompt</legend>
+    @for (var a=0;a<4;a++) { var answerIndex=a; <label><input type="radio" name="q@i" checked="@(answers[i]==answerIndex)" @onchange="() => Choose(qIndex,answerIndex)" /> @Questions[i].Options[answerIndex]</label> }
+    </fieldset>
+}
+<button class="primary-button" @onclick="Submit">Submit Assessment</button>
+</div>
+@code {
+ [Parameter,EditorRequired] public Question[] Questions {get;set;} = []; [Parameter] public EventCallback<int> OnFinished {get;set;} private int[] answers=new int[]{-1,-1,-1,-1};
+ private async Task Submit(){ if(answers.Any(x=>x<0)) return; var score=0; for(var i=0;i<Questions.Length;i++){ if(answers[i]==(Questions[i].Correct-65)) score++; } await OnFinished.InvokeAsync((int)Math.Round(score*100.0/Questions.Length)); }
+ private void Choose(int q,int a)=>answers[q]=a;
+ public record Question(string Prompt,string A,string B,string C,string D,char Correct){ public string[] Options=>[A,B,C,D]; }
+}

@@ -1,0 +1,30 @@
+@page "/"
+@inject Cyberwise.Services.CyberwiseService State
+
+<PageTitle>Dashboard</PageTitle>
+<div class="page-heading"><h1>Dashboard</h1><p>Welcome!</p></div>
+
+<div class="dashboard-stack">
+    <section class="stat-card"><span>Overall Progress:</span><strong>@Overall%</strong></section>
+    <section class="stat-card"><span>Modules Completed:</span><strong>@Completed / 5</strong></section>
+    <section class="stat-card"><span>Assessment Average:</span><strong>@Average%</strong></section>
+    <section class="stat-card"><span>Activities Remaining</span><strong>@Remaining</strong></section>
+</div>
+
+@code {
+    private bool[] modules = new bool[5];
+    private int Completed => modules.Count(x => x);
+    private int Overall => (Completed * 20);
+    private int Remaining => 7 - Completed;
+    private int Average;
+
+    protected override async Task OnInitializedAsync()
+    {
+        modules = await State.GetModules();
+        var pre = await State.GetLatestAssessment("Pre-Test");
+        var post = await State.GetLatestAssessment("Post-Test");
+        var scores = new[] { pre?.Score, post?.Score }.Where(x => x.HasValue).Select(x => x!.Value).ToArray();
+        Average = scores.Length == 0 ? 0 : (int)Math.Round(scores.Average());
+        if (Remaining < 0) Remaining = 0;
+    }
+}

@@ -1,0 +1,32 @@
+@page "/modules"
+@inject Cyberwise.Services.CyberwiseService State
+<PageTitle>Learning Modules</PageTitle>
+<h1 class="page-heading">Learning Modules</h1>
+
+<div class="module-list">
+@for (var i = 0; i < Names.Length; i++)
+{
+    var index = i;
+    <article class="module-card">
+        <div class="module-card-head"><h2>@Names[index]</h2><span class="status">@(modules[index] ? "Completed" : selected == index ? "In Progress" : "Not Started")</span></div>
+        <p>@Descriptions[index]</p>
+        <button class="module-button" @onclick="() => OpenModule(index)">@(selected == index ? "Close Module" : "Open Module")</button>
+        @if (selected == index)
+        {
+            <div class="learning-material"><h3>Learning Material</h3><p>@Lessons[index]</p>
+                <button class="primary-button" disabled="@modules[index]" @onclick="() => CompleteModule(index)">@(modules[index] ? "Completed" : "Mark as Completed")</button>
+            </div>
+        }
+    </article>
+}
+</div>
+
+@code {
+ private bool[] modules = new bool[5]; private int selected = -1;
+ private readonly string[] Names = ["Phishing and Social Engineering","Malware and Malicious Content","Account and Credential Security","Data Privacy","Online Scams and Fraud"];
+ private readonly string[] Descriptions = ["Learn to recognize deceptive messages and malicious requests.","Understand how harmful software enters systems and spreads.","Protect accounts with strong authentication and safe password habits.","Control personal information and make privacy-conscious decisions.","Identify fraudulent offers, payments, and online schemes."];
+ private readonly string[] Lessons = ["Phishing is an attempt to impersonate a trusted person or organization. Check the sender, inspect links before opening them, avoid urgency pressure, and report suspicious messages.","Malware includes viruses, ransomware, spyware, and trojans. Keep software updated, use trusted security tools, scan downloads, and back up important files.","Use unique passwords and a password manager. Enable multi-factor authentication and never share verification codes or recovery details.","Review application permissions, share only necessary data, use private browsing modes when appropriate, and understand privacy settings on websites and social platforms.","Pause before sending money or information. Verify sellers and charities through independent sources, and beware of guaranteed returns or advance-fee requests."];
+ protected override async Task OnInitializedAsync() => modules = await State.GetModules();
+ private void OpenModule(int index) => selected = selected == index ? -1 : index;
+ private async Task CompleteModule(int index) { await State.SetModuleStatus(index + 1, true); modules = await State.GetModules(); }
+}
